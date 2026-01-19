@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Admin Poll Results</title>
+  <style>
+    :root{
+      --bg:#0b0b10; --stroke:rgba(255,255,255,.12);
+      --pink:#ff2fb3; --purple:#7c4dff; --good:#4eea8a; --bad:#ff6b6b;
+    }
+    body{
+      margin:0;
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(124,77,255,.30), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 25%, rgba(255,47,179,.22), transparent 55%),
+                  var(--bg);
+      color:#fff; font-family: Arial, Helvetica, sans-serif;
+    }
+    header{
+      padding:16px 12px; text-align:center; font-weight:900;
+      font-size: clamp(20px, 2.6vw, 34px);
+      background: linear-gradient(90deg, rgba(124,77,255,.92), rgba(255,47,179,.80));
+    }
+    .wrap{ width:min(1200px, 96vw); margin:0 auto; padding:18px 10px 80px; }
+    .card{
+      background: rgba(17,19,27,.96);
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 18px 55px rgba(0,0,0,.45);
+      margin-top:14px;
+    }
+    .nav{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .linkbtn{ text-decoration:none; display:inline-block; padding:12px 14px; border-radius:14px; font-weight:900; background:#2a2f3a; color:#fff; }
+    button{
+      padding:12px 14px; border-radius:14px; border:0; cursor:pointer;
+      font-size:16px; font-weight:900;
+      background: linear-gradient(90deg, var(--purple), var(--pink)); color:#0b0b10;
+    }
+    table{ width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td{ border-bottom:1px solid rgba(255,255,255,.12); padding:10px 8px; vertical-align:top; }
+    th{ text-align:left; opacity:.92; }
+    .ok{ color:var(--good); font-weight:900; margin-top:10px; }
+    .err{ color:var(--bad); font-weight:900; margin-top:10px; }
+
+    .ad{
+      position:fixed; left:0; right:0; bottom:0;
+      padding:10px 12px;
+      background: linear-gradient(90deg, rgba(255,47,179,.90), rgba(124,77,255,.90));
+      font-weight:900; text-align:center; overflow:hidden;
+    }
+    .ad span{ display:inline-block; white-space:nowrap; animation: marquee 12s linear infinite; }
+    @keyframes marquee{ 0%{ transform: translateX(110%);} 100%{ transform: translateX(-110%);} }
+  </style>
+</head>
+<body>
+<header>Admin Poll Results (Badge 0101)</header>
+
+<div class="wrap">
+  <div class="nav">
+    <a class="linkbtn" href="index.html">Home</a>
+    <a class="linkbtn" href="login.html">Login</a>
+    <a class="linkbtn" href="polls.html">Poll Form</a>
+    <a class="linkbtn" href="registration.html">Registration</a>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="font-weight:900;font-size:20px;">Published Responses</div>
+      <button onclick="loadRows()">Refresh</button>
+    </div>
+    <div id="ok" class="ok" style="display:none;"></div>
+    <div id="err" class="err" style="display:none;"></div>
+
+    <table>
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Member</th>
+        <th>Badge</th>
+        <th>Q1</th>
+        <th>Q2</th>
+        <th>Q3</th>
+        <th>Q4</th>
+        <th>Q5</th>
+        <th>Q6</th>
+        <th>Q7</th>
+        <th>Q8</th>
+        <th>Created</th>
+      </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="ad"><span>Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs</span></div>
+
+<script>
+  const qs = (id)=>document.getElementById(id);
+  const showOk = (t)=>{ qs('ok').style.display='block'; qs('err').style.display='none'; qs('ok').textContent=t; };
+  const showErr = (t)=>{ qs('err').style.display='block'; qs('ok').style.display='none'; qs('err').textContent=t; };
+  const clearMsg = ()=>{ qs('ok').style.display='none'; qs('err').style.display='none'; };
+
+  function esc(s){
+    return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  }
+
+  async function loadRows(){
+    clearMsg();
+    try{
+      const res = await fetch('svc/polls', { method:'GET' });
+      const txt = await res.text();
+      let j; try{ j = JSON.parse(txt);}catch(e){ throw new Error("Invalid server response: " + txt.slice(0,120)); }
+      if(!j.ok) return showErr(j.message || "Admin only. Login with badge 0101.");
+      const rows = j.rows || [];
+
+      const tb = qs('tbody');
+      tb.innerHTML = '';
+      for(const r of rows){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${esc(r.id)}</td>
+          <td>${esc(r.member)}</td>
+          <td>${esc(r.badge)}</td>
+          <td>${esc(r.q1)}</td>
+          <td>${esc(r.q2)}</td>
+          <td>${esc(r.q3)}</td>
+          <td>${esc(r.q4)}</td>
+          <td>${esc(r.q5)}</td>
+          <td>${esc(r.q6)}</td>
+          <td>${esc(r.q7)}</td>
+          <td>${esc(r.q8)}</td>
+          <td>${esc(r.created)}</td>
+        `;
+        tb.appendChild(tr);
+      }
+      showOk("Loaded " + rows.length + " responses");
+    }catch(e){
+      showErr(e.message || String(e));
+    }
+  }
+
+  loadRows();
+</script>
+</body>
+</html>
+

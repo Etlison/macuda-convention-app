@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>MACUDA Registration Panel</title>
+  <style>
+    :root{
+      --bg:#0b0b10;
+      --card:#11131b;
+      --stroke:rgba(255,255,255,.12);
+      --pink:#ff2fb3;
+      --purple:#7c4dff;
+      --cyan:#4dd8ff;
+      --good:#4eea8a;
+      --bad:#ff6b6b;
+    }
+    body{ margin:0; background: radial-gradient(1200px 700px at 20% 10%, rgba(124,77,255,.25), transparent 60%),
+                              radial-gradient(900px 600px at 90% 30%, rgba(255,47,179,.18), transparent 55%),
+                              var(--bg);
+          color:#fff; font-family: Arial, Helvetica, sans-serif; }
+    header{
+      padding:16px 12px;
+      background: linear-gradient(90deg, rgba(124,77,255,.85), rgba(255,47,179,.75));
+      text-align:center;
+      font-weight:900;
+      font-size: clamp(20px, 2.6vw, 34px);
+      letter-spacing:.5px;
+    }
+    .wrap{ width:min(1200px, 96vw); margin:0 auto; padding:18px 10px 80px; }
+    .card{
+      background: linear-gradient(180deg, rgba(17,19,27,.96), rgba(13,14,21,.96));
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 18px 55px rgba(0,0,0,.45);
+      margin-top:14px;
+    }
+    .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    label{ font-weight:800; display:block; margin:0 0 6px; color:rgba(255,255,255,.9); }
+    input, textarea{
+      width:100%; padding:14px 12px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:#0d0f16; color:#fff; font-size:18px; outline:none;
+    }
+    textarea{ min-height:110px; resize:vertical; }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button{
+      padding:14px 16px; border-radius:14px; border:0; cursor:pointer;
+      font-size:18px; font-weight:900;
+    }
+    .primary{ background: linear-gradient(90deg, var(--purple), var(--pink)); color:#0b0b10; }
+    .secondary{ background:#2a2f3a; color:#fff; }
+    .ok{ color:var(--good); font-weight:900; margin-top:10px; }
+    .err{ color:var(--bad); font-weight:900; margin-top:10px; }
+
+    table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:16px; }
+    th, td{ border-bottom:1px solid rgba(255,255,255,.12); padding:10px 8px; vertical-align:top; }
+    th{ text-align:left; opacity:.92; }
+
+    .hint{ opacity:.85; margin-top:8px; }
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16);
+           background: rgba(124,77,255,.10); font-weight:800; }
+    .nav{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .linkbtn{ text-decoration:none; display:inline-block; padding:12px 14px; border-radius:14px; font-weight:900; background:#2a2f3a; color:#fff; }
+
+    /* bottom advert strip */
+    .ad{
+      position:fixed; left:0; right:0; bottom:0;
+      padding:10px 12px;
+      background: linear-gradient(90deg, rgba(255,47,179,.90), rgba(124,77,255,.90));
+      font-weight:900;
+      text-align:center;
+      letter-spacing:.4px;
+      overflow:hidden;
+    }
+    .ad span{
+      display:inline-block;
+      white-space:nowrap;
+      animation: marquee 12s linear infinite;
+      text-shadow:0 0 12px rgba(0,0,0,.35);
+    }
+    @keyframes marquee{
+      0%{ transform: translateX(110%); }
+      100%{ transform: translateX(-110%); }
+    }
+  </style>
+</head>
+<body>
+<header>MACUDANA Registration Panel</header>
+
+<div class="wrap">
+
+  <div class="nav">
+    <a class="linkbtn" href="index.html">Home</a>
+    <a class="linkbtn" href="login.html">Login</a>
+    <a class="linkbtn" href="menu.html">Route Menu</a>
+    <a class="linkbtn" href="polls.html">Opinion Polls</a>
+  </div>
+
+  <div class="card">
+    <div class="pill">Public registration — messages visible only to admin badge 0101</div>
+    <div class="grid" style="margin-top:12px;">
+      <div>
+        <label>Name</label>
+        <input id="name" placeholder="Full name"/>
+      </div>
+      <div>
+        <label>Badge#</label>
+        <input id="badge" placeholder="Badge number"/>
+      </div>
+      <div>
+        <label>State</label>
+        <input id="state" placeholder="State"/>
+      </div>
+      <div>
+        <label>City</label>
+        <input id="city" placeholder="City"/>
+      </div>
+      <div>
+        <label>Donation (optional)</label>
+        <input id="donation" placeholder="e.g. 50"/>
+      </div>
+      <div>
+        <label>Message to Organizers (admin-only view)</label>
+        <textarea id="message" placeholder="Write your message..."></textarea>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="primary" onclick="submitReg()">Submit Registration</button>
+      <button class="secondary" onclick="loadTable()">Refresh Table</button>
+    </div>
+
+    <div id="ok" class="ok" style="display:none;"></div>
+    <div id="err" class="err" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 6px;">Registration Table</h2>
+    <div class="hint">Column 7 (Message) will appear only if you are logged in as admin (badge <b>0101</b>).</div>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Reg#</th>
+        <th>Name</th>
+        <th>Badge#</th>
+        <th>State</th>
+        <th>City</th>
+        <th>Donation</th>
+        <th>Message to Organizers</th>
+      </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="ad"><span>Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs</span></div>
+
+<script>
+  const qs = (id)=>document.getElementById(id);
+  const showOk = (t)=>{ qs('ok').style.display='block'; qs('err').style.display='none'; qs('ok').textContent=t; };
+  const showErr = (t)=>{ qs('err').style.display='block'; qs('ok').style.display='none'; qs('err').textContent=t; };
+  const clearMsg = ()=>{ qs('ok').style.display='none'; qs('err').style.display='none'; };
+
+  function esc(s){
+    return String(s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  }
+
+  async function submitReg(){
+    clearMsg();
+    const body = new URLSearchParams({
+      name: qs('name').value.trim(),
+      badge: qs('badge').value.trim(),
+      state: qs('state').value.trim(),
+      city: qs('city').value.trim(),
+      donation: qs('donation').value.trim(),
+      message: qs('message').value.trim()
+    });
+
+    try{
+      const res = await fetch('svc/registration', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body
+      });
+      const txt = await res.text();
+      let j; try{ j = JSON.parse(txt);}catch(e){ throw new Error("Invalid server response: " + txt.slice(0,120)); }
+      if(!j.ok) return showErr(j.message || "Failed");
+      showOk("Saved. Your Reg#: " + (j.reg || ""));
+      await loadTable();
+    }catch(e){
+      showErr(e.message || String(e));
+    }
+  }
+
+  async function loadTable(){
+    clearMsg();
+    try{
+      const res = await fetch('svc/registration');
+      const txt = await res.text();
+      let rows; try{ rows = JSON.parse(txt);}catch(e){ throw new Error("Invalid server response: " + txt.slice(0,120)); }
+
+      const tb = qs('tbody');
+      tb.innerHTML = '';
+      for(const r of rows){
+        const msg = (r.message && r.message.trim()) ? r.message : '—';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${esc(r.reg)}</td>
+          <td>${esc(r.name)}</td>
+          <td>${esc(r.badge)}</td>
+          <td>${esc(r.state)}</td>
+          <td>${esc(r.city)}</td>
+          <td>${esc(r.donation)}</td>
+          <td>${esc(msg)}</td>
+        `;
+        tb.appendChild(tr);
+      }
+      showOk("Table refreshed");
+    }catch(e){
+      showErr(e.message || String(e));
+    }
+  }
+
+  loadTable();
+</script>
+</body>
+</html>
+

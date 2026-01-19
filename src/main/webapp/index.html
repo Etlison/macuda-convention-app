@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MACUDA Route Guidance (Kiosk)</title>
+  <style>
+    :root{
+      --bg:#0b0b0f;
+      --card:#11131a;
+      --border:rgba(255,255,255,0.10);
+      --pink:#ff2fb3;
+      --muted:#c9c9d2;
+      --btn:#1b1f2b;
+      --btn2:#20263a;
+      --danger:#ff4d4d;
+      --ok:#3ddc97;
+    }
+    body{
+      margin:0; padding:0;
+      background:var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      color:#fff;
+      display:flex;
+      justify-content:center;
+    }
+    .wrap{
+      width:min(1100px, 96vw);
+      padding: 18px 10px 40px;
+      text-align:center;
+    }
+    .blink-caption{
+      font-size: clamp(28px, 4vw, 64px);
+      font-weight: 900;
+      color: var(--pink);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin: 10px 0 18px;
+      animation: blink 0.9s steps(2, start) infinite;
+      text-shadow: 0 0 14px rgba(255,47,179,0.55);
+    }
+    @keyframes blink{ to { visibility: hidden; } }
+    @media (prefers-reduced-motion: reduce){ .blink-caption{ animation:none; } }
+
+    .img-card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+      margin-bottom: 18px;
+    }
+    img{
+      width:100%;
+      height:auto;
+      border-radius: 14px;
+      display:block;
+    }
+
+    .panel{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+      text-align:left;
+    }
+    .title{
+      font-size: 28px;
+      font-weight: 900;
+      margin: 0 0 6px;
+    }
+    .sub{ color: var(--muted); margin:0 0 14px; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 780px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    label{ display:block; font-weight:700; margin: 8px 0 6px; }
+    input{
+      width:100%;
+      font-size: 18px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0f1220;
+      color:#fff;
+      box-sizing:border-box;
+    }
+
+    .btnrow{
+      display:flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button{
+      font-size: 18px;
+      font-weight: 800;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--btn);
+      color:#fff;
+      cursor:pointer;
+    }
+    button:hover{ background: var(--btn2); }
+    button.primary{ background: #2b2f43; }
+    button.primary:hover{ background:#343a55; }
+
+    .menu{
+      margin-top: 14px;
+      display:none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .menu button{
+      flex: 1 1 200px;
+      font-size: 20px;
+      padding: 18px 18px;
+    }
+
+    .out{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background:#0f1220;
+      border: 1px solid var(--border);
+      min-height: 56px;
+    }
+    .alert{ color: var(--danger); font-weight: 900; display:none; }
+    .ok{ color: var(--ok); font-weight: 900; display:none; }
+    .footer{ color: var(--muted); margin-top: 8px; font-size: 14px; }
+
+    .codeBox{
+      margin-top: 12px;
+      display:none;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* kiosk-friendly: try fullscreen on first click */
+    .hint{ color: var(--muted); font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="blink-caption">Attention, MACUDA NA CONVENTION AUGUST 08, 2026</div>
+
+    <div class="img-card">
+      <img src="assets/macuda-convention.jpeg" alt="MACUDA NA Convention Invitation" />
+    </div>
+
+    <div class="panel">
+      <div class="title">Secure Route Guidance (Visitor Kiosk)</div>
+      <p class="sub">Login to receive directions. If you fail repeatedly, you may be locked temporarily.</p>
+
+      <div class="grid">
+        <div>
+          <label for="visitorName">Visitor Name</label>
+          <input id="visitorName" placeholder="e.g., Etien Mbah" autocomplete="name">
+        </div>
+        <div>
+          <label for="badgeNumber">Badge Number</label>
+          <input id="badgeNumber" placeholder="e.g., 4012" inputmode="numeric">
+        </div>
+        <div>
+          <label for="username">Username</label>
+          <input id="username" placeholder="e.g., visitor" autocomplete="username">
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button class="primary" id="btnLogin">Login</button>
+        <button id="btnOpenMenu" disabled>Open Route Menu</button>
+      </div>
+
+      <div class="menu" id="menu">
+        <button onclick="choose('sarjapur')">1. Sarjapur</button>
+        <button onclick="choose('marathalli')">2. Marathalli</button>
+        <button onclick="choose('airport')">3. Airport</button>
+        <button onclick="choose('point1')">4. Point1 (High Security)</button>
+        <button onclick="choose('exit')">5. Exit</button>
+      </div>
+
+      <div class="codeBox" id="codeBox">
+        <label for="point1code">Point1 clearance code (1002k / 2002k)</label>
+        <input id="point1code" placeholder="Enter code">
+        <div class="btnrow">
+          <button class="primary" onclick="submitCode()">Submit Code</button>
+        </div>
+      </div>
+
+      <div class="out">
+        <div class="ok" id="ok"></div>
+        <div class="alert" id="alert"></div>
+        <div id="msg"></div>
+        <div class="footer" id="footer"></div>
+      </div>
+
+      <div class="hint">
+        Kiosk tip: tap anywhere once to request fullscreen.
+      </div>
+    </div>
+  </div>
+
+<script>
+  // --- kiosk: request fullscreen on first user gesture
+  let fsRequested = false;
+  document.addEventListener('click', async () => {
+    if (fsRequested) return;
+    fsRequested = true;
+    try{
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    }catch(e){ /* ignore */ }
+  }, { once:false });
+
+  const $ = (id) => document.getElementById(id);
+
+  function showStatus({ok=false, alert=false, message="", footer=""}){
+    $("ok").style.display = ok ? "block" : "none";
+    $("alert").style.display = alert ? "block" : "none";
+
+    $("ok").textContent = ok ? "OK" : "";
+    $("alert").textContent = alert ? "ALERT" : "";
+
+    $("msg").innerHTML = message || "";
+    $("footer").textContent = footer || "";
+  }
+
+  async function postForm(url, dataObj){
+    const body = new URLSearchParams(dataObj).toString();
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type":"application/x-www-form-urlencoded"},
+      body
+    });
+    const ct = res.headers.get("content-type") || "";
+    if(!ct.includes("application/json")){
+      // show raw for debugging
+      const text = await res.text();
+      throw new Error("Invalid server response. HTTP " + res.status + " " + text.slice(0,140));
+    }
+    return await res.json();
+  }
+
+  $("btnLogin").addEventListener("click", async () => {
+    try{
+      showStatus({alert:false, ok:false, message:"Logging in...", footer:""});
+      const payload = {
+        visitorName: $("visitorName").value,
+        badgeNumber: $("badgeNumber").value,
+        username: $("username").value,
+        password: $("password").value
+      };
+      const json = await postForm("svc/login", payload);
+      if(json.ok){
+        $("btnOpenMenu").disabled = false;
+        $("menu").style.display = "flex";
+        showStatus({ok:true, alert:false, message:"Login successful. Select a route.", footer:""});
+      }else{
+        showStatus({ok:false, alert:true, message: json.message || "Login failed.", footer:""});
+      }
+    }catch(e){
+      showStatus({ok:false, alert:true, message: e.message, footer:""});
+    }
+  });
+
+  $("btnOpenMenu").addEventListener("click", () => {
+    $("menu").style.display = "flex";
+  });
+
+  async function choose(dest){
+    try{
+      $("codeBox").style.display = "none";
+      const json = await postForm("svc/menu", {action:"choose", destination: dest});
+      if(json.requireCode){
+        $("codeBox").style.display = "block";
+      }
+      showStatus({ok: !!json.ok, alert: !json.ok, message: json.message || "", footer: json.footer || ""});
+    }catch(e){
+      showStatus({ok:false, alert:true, message: e.message, footer:""});
+    }
+  }
+
+  async function submitCode(){
+    try{
+      const code = $("point1code").value;
+      const json = await postForm("svc/menu", {action:"point1_code", code});
+      if(!json.requireCode){
+        $("codeBox").style.display = "none";
+      }
+      showStatus({ok: !!json.ok, alert: !json.ok, message: json.message || "", footer: json.footer || ""});
+    }catch(e){
+      showStatus({ok:false, alert:true, message: e.message, footer:""});
+    }
+  }
+
+  // expose for inline onclick
+  window.choose = choose;
+  window.submitCode = submitCode;
+</script>
+</body>
+</html>
+

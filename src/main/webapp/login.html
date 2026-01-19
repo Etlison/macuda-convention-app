@@ -1,0 +1,142 @@
+cat > src/main/webapp/login.html <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Visitor Login</title>
+  <style>
+    body{
+      margin:0;
+      background:#0b0b0f;
+      color:#fff;
+      font-family: Arial, Helvetica, sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+    }
+    .card{
+      width:min(680px, 96vw);
+      background:#11131a;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:18px;
+      padding:22px;
+      box-shadow:0 18px 50px rgba(0,0,0,.45);
+    }
+    h2{ margin: 0 0 8px; font-size: 34px; }
+    p{ margin: 0 0 14px; opacity: .9; font-size: 18px; }
+
+    label{ display:block; margin:16px 0 6px; font-size: 18px; }
+    input{
+      width:100%;
+      padding:16px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.18);
+      background:#0b0b0f;
+      color:#fff;
+      font-size: 18px;
+    }
+    .row{ display:flex; gap:12px; }
+    .row > div{ flex:1; }
+
+    button{
+      margin-top:18px;
+      padding:16px 18px;
+      border-radius:16px;
+      border:none;
+      background:#ff2fb3;
+      color:#0b0b0f;
+      font-weight:900;
+      cursor:pointer;
+      font-size: 20px;
+      width: 100%;
+    }
+    button:hover{ filter:brightness(1.08); }
+
+    .msg{ margin-top:14px; font-size: 18px; }
+    .err{ color:#ff8080; font-weight:800; }
+    .ok{ color:#a8ffb0; font-weight:800; }
+
+    .small{
+      margin-top: 12px;
+      opacity: .75;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Visitor Login</h2>
+    <p>Enter your details to access the Route Guidance Menu.</p>
+
+    <div class="row">
+      <div>
+        <label>Visitor Name</label>
+        <input id="visitorName" placeholder="e.g., John Doe" />
+      </div>
+      <div>
+        <label>Badge Number</label>
+        <input id="badgeNumber" placeholder="e.g., B-1029" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Username</label>
+        <input id="u" autocomplete="username" />
+      </div>
+      <div>
+        <label>Password</label>
+        <input id="p" type="password" autocomplete="current-password" />
+      </div>
+    </div>
+
+    <button onclick="login()">Login & Continue</button>
+
+    <div class="msg" id="msg"></div>
+    <div class="small">
+      Tip: This station supports kiosk mode (fullscreen) after login.
+    </div>
+  </div>
+
+<script>
+async function login(){
+  const visitorName = document.getElementById('visitorName').value.trim();
+  const badgeNumber = document.getElementById('badgeNumber').value.trim();
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value.trim();
+  const msg = document.getElementById('msg');
+  msg.textContent = '';
+  msg.className = 'msg';
+
+  if(!visitorName || !badgeNumber || !u || !p){
+    msg.className = 'msg err';
+    msg.textContent = 'Please fill in Visitor Name, Badge Number, Username, and Password.';
+    return;
+  }
+
+  const body = new URLSearchParams();
+  body.set('visitorName', visitorName);
+  body.set('badgeNumber', badgeNumber);
+  body.set('username', u);
+  body.set('password', p);
+
+  const res = await fetch('api/login', { method:'POST', body });
+  const data = await res.json();
+
+  if(!data.ok){
+    msg.className = 'msg err';
+    msg.textContent = data.message || 'Login failed';
+    return;
+  }
+
+  msg.className = 'msg ok';
+  msg.textContent = 'Login successful. Redirecting...';
+  window.location.href = 'menu.html';
+}
+</script>
+</body>
+</html>
+EOF
+

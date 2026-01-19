@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>MACUDANA Opinion Polls</title>
+  <style>
+    :root{
+      --bg:#0b0b10;
+      --card:#11131b;
+      --stroke:rgba(255,255,255,.12);
+      --pink:#ff2fb3;
+      --purple:#7c4dff;
+      --cyan:#4dd8ff;
+      --good:#4eea8a;
+      --bad:#ff6b6b;
+    }
+    body{
+      margin:0;
+      background: radial-gradient(1200px 700px at 15% 10%, rgba(124,77,255,.30), transparent 60%),
+                  radial-gradient(1000px 700px at 90% 25%, rgba(255,47,179,.22), transparent 55%),
+                  radial-gradient(900px 600px at 40% 90%, rgba(77,216,255,.10), transparent 60%),
+                  var(--bg);
+      color:#fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    header{
+      padding:16px 12px;
+      text-align:center;
+      font-weight:900;
+      font-size: clamp(20px, 2.6vw, 34px);
+      background: linear-gradient(90deg, rgba(124,77,255,.92), rgba(255,47,179,.80));
+      letter-spacing:.5px;
+    }
+    .wrap{ width:min(1100px, 96vw); margin:0 auto; padding:18px 10px 80px; }
+    .card{
+      background: linear-gradient(180deg, rgba(17,19,27,.96), rgba(13,14,21,.96));
+      border:1px solid var(--stroke);
+      border-radius:18px;
+      padding:16px;
+      box-shadow:0 18px 55px rgba(0,0,0,.45);
+      margin-top:14px;
+    }
+    .nav{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+    .linkbtn{ text-decoration:none; display:inline-block; padding:12px 14px; border-radius:14px; font-weight:900; background:#2a2f3a; color:#fff; }
+    .title{ font-size:22px; font-weight:900; margin:0 0 6px; }
+    .sub{ opacity:.88; margin:0; }
+    label{ font-weight:900; display:block; margin:14px 0 7px; }
+    input, textarea, select{
+      width:100%;
+      padding:14px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:#0d0f16;
+      color:#fff;
+      font-size:18px;
+      outline:none;
+    }
+    textarea{ min-height:90px; resize:vertical; }
+    .grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button{
+      padding:14px 16px; border-radius:14px; border:0; cursor:pointer;
+      font-size:18px; font-weight:900;
+    }
+    .primary{ background: linear-gradient(90deg, var(--purple), var(--pink)); color:#0b0b10; }
+    .secondary{ background:#2a2f3a; color:#fff; }
+    .ok{ color:var(--good); font-weight:900; margin-top:10px; }
+    .err{ color:var(--bad); font-weight:900; margin-top:10px; }
+
+    /* bottom advert */
+    .ad{
+      position:fixed; left:0; right:0; bottom:0;
+      padding:10px 12px;
+      background: linear-gradient(90deg, rgba(255,47,179,.90), rgba(124,77,255,.90));
+      font-weight:900; text-align:center; overflow:hidden;
+    }
+    .ad span{
+      display:inline-block; white-space:nowrap;
+      animation: marquee 12s linear infinite;
+      text-shadow:0 0 12px rgba(0,0,0,.35);
+    }
+    @keyframes marquee{
+      0%{ transform: translateX(110%); }
+      100%{ transform: translateX(-110%); }
+    }
+    .pill{
+      display:inline-block; padding:7px 12px; border-radius:999px;
+      background: rgba(124,77,255,.12);
+      border:1px solid rgba(255,255,255,.14);
+      font-weight:900;
+      margin-top:8px;
+    }
+  </style>
+</head>
+<body>
+<header>MACUDANA Opinion Polls (Administrative Guide)</header>
+
+<div class="wrap">
+
+  <div class="nav">
+    <a class="linkbtn" href="index.html">Home</a>
+    <a class="linkbtn" href="login.html">Login</a>
+    <a class="linkbtn" href="menu.html">Route Menu</a>
+    <a class="linkbtn" href="registration.html">Registration Panel</a>
+    <a class="linkbtn" href="polls-admin.html">Admin Poll Results</a>
+  </div>
+
+  <div class="card">
+    <div class="title">Member Questionnaire</div>
+    <p class="sub">Please answer honestly. Your response helps MACUDANA leadership plan effectively.</p>
+    <div class="pill">Poll responses are published to admin only (badge 0101).</div>
+
+    <div class="grid" style="margin-top:12px;">
+      <div>
+        <label>Your Name</label>
+        <input id="member" placeholder="Full name"/>
+      </div>
+      <div>
+        <label>Your Badge#</label>
+        <input id="badge" placeholder="Badge number"/>
+      </div>
+    </div>
+
+    <label>1. What do you think MACUDANA should do to encourage attendance?</label>
+    <textarea id="q1"></textarea>
+
+    <label>2. What do you want the convention funds to be used for?</label>
+    <textarea id="q2"></textarea>
+
+    <label>3. What do you think should be the minimum amount of donation per member?</label>
+    <input id="q3" placeholder="e.g. $50"/>
+
+    <label>4. What do you think MACUDANA can do for our children here in MACUDANA?</label>
+    <textarea id="q4"></textarea>
+
+    <label>5. Do you think MACUDANA hosting a Xmas party in December is good? If not, when is good?</label>
+    <textarea id="q5"></textarea>
+
+    <label>6. Do you think MACUDANA should host a beach party in summer by charging each member $50?</label>
+    <select id="q6">
+      <option value="">Select…</option>
+      <option value="Yes">Yes</option>
+      <option value="No (explain below)">No (explain below)</option>
+    </select>
+
+    <label>Explain your answer for question 6 (optional)</label>
+    <textarea id="q6b" placeholder="Reason / suggestion…"></textarea>
+
+    <label>7. What advice can you give to MACUDANA?</label>
+    <textarea id="q7"></textarea>
+
+    <label>8. Indicate if you will like to participate in a session of MACUDANA executive meeting.</label>
+    <select id="q8">
+      <option value="">Select…</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+      <option value="Maybe">Maybe</option>
+    </select>
+
+    <div class="btns">
+      <button class="primary" onclick="submitPoll()">Submit Poll</button>
+      <button class="secondary" onclick="clearForm()">Clear</button>
+    </div>
+
+    <div id="ok" class="ok" style="display:none;"></div>
+    <div id="err" class="err" style="display:none;"></div>
+  </div>
+
+</div>
+
+<div class="ad"><span>Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs • Trust gateway_tech for all your App designs</span></div>
+
+<script>
+  const qs = (id)=>document.getElementById(id);
+  const showOk = (t)=>{ qs('ok').style.display='block'; qs('err').style.display='none'; qs('ok').textContent=t; };
+  const showErr = (t)=>{ qs('err').style.display='block'; qs('ok').style.display='none'; qs('err').textContent=t; };
+  const clearMsg = ()=>{ qs('ok').style.display='none'; qs('err').style.display='none'; };
+
+  async function submitPoll(){
+    clearMsg();
+
+    const q6combo = (qs('q6').value || '') + (qs('q6b').value.trim() ? (" — " + qs('q6b').value.trim()) : "");
+
+    const body = new URLSearchParams({
+      member: qs('member').value.trim(),
+      badge: qs('badge').value.trim(),
+      q1: qs('q1').value.trim(),
+      q2: qs('q2').value.trim(),
+      q3: qs('q3').value.trim(),
+      q4: qs('q4').value.trim(),
+      q5: qs('q5').value.trim(),
+      q6: q6combo.trim(),
+      q7: qs('q7').value.trim(),
+      q8: qs('q8').value.trim()
+    });
+
+    try{
+      const res = await fetch('svc/polls', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body
+      });
+      const txt = await res.text();
+      let j; try{ j = JSON.parse(txt);}catch(e){ throw new Error("Invalid server response: " + txt.slice(0,120)); }
+      if(!j.ok) return showErr(j.message || "Failed");
+      showOk("Thank you! Poll submitted. Ref: " + (j.id || ""));
+    }catch(e){
+      showErr(e.message || String(e));
+    }
+  }
+
+  function clearForm(){
+    ['member','badge','q1','q2','q3','q4','q5','q6b','q7'].forEach(id=>qs(id).value='');
+    qs('q6').value='';
+    qs('q8').value='';
+    clearMsg();
+  }
+</script>
+</body>
+</html>
+

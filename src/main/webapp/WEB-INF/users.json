@@ -1,0 +1,7 @@
+{
+  "users": [
+    { "username": "visitor", "password": "welcome2026", "role": "VISITOR" },
+    { "username": "admin", "password": "admin2026", "role": "ADMIN" }
+  ]
+}
+

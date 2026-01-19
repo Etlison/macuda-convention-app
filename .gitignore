@@ -1,0 +1,22 @@
+# Maven
+/target/
+/*.war
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Secrets / keys
+key-005*
+*.pem
+
+# Runtime data
+/tmp/
